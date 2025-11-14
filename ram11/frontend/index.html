@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSSU-JU Connect - Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#29ABE2',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-bg {
+            background: linear-gradient(135deg, #29ABE2 0%, #1c7bb9 100%);
+        }
+        
+        .news-card, .event-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .news-card:hover, .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .ai-feature-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .notification {
+            transition: all 0.3s ease;
+        }
+        
+        .admin-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        /* Page transition animation */
+        .page-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #29ABE2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold mr-3">SS</div>
+                    <a href="#" data-page="home" class="text-xl font-bold text-primary">SSSU-JU Connect</a>
+                </div>
+                
+                <!-- User Authentication Section -->
+                <div class="flex items-center space-x-4">
+                    <div id="user-status" class="hidden md:flex items-center space-x-2 text-sm">
+                        <span id="user-name" class="text-gray-600"></span>
+                        <span id="user-badge" class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full hidden">
+                            <i class="fas fa-user mr-1"></i>Student
+                        </span>
+                        <span id="admin-badge" class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full hidden">
+                            <i class="fas fa-crown mr-1"></i>Admin
+                        </span>
+                    </div>
+                    <button id="login-btn" class="bg-primary hover:bg-blue-600 text-white text-sm px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <button id="register-btn" class="bg-green-500 hover:bg-green-600 text-white text-sm px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-user-plus mr-2"></i>Register
+                    </button>
+                    <button id="logout-btn" class="bg-red-500 hover:bg-red-600 text-white text-sm px-4 py-2 rounded-lg transition hidden">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-primary focus:outline-none">
+                        <!-- Hamburger icon (default) -->
+                        <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <!-- Close icon (hidden by default) -->
+                        <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Desktop menu -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" data-page="home" class="nav-link text-primary font-semibold border-b-2 border-primary">Home</a>
+                    <a href="#" data-page="news" class="nav-link text-gray-600 hover:text-primary transition">News</a>
+                    <a href="#" data-page="events" class="nav-link text-gray-600 hover:text-primary transition">Events</a>
+                    <a href="#" data-page="resources" class="nav-link text-gray-600 hover:text-primary transition">Resources</a>
+                    <a href="#" data-page="forum" class="nav-link text-gray-600 hover:text-primary transition">Forum</a>
+                    <a href="#" data-page="gallery" class="nav-link text-gray-600 hover:text-primary transition">Gallery</a>
+                    <a href="#" data-page="community" class="nav-link text-gray-600 hover:text-primary transition">Community</a>
+                    <a href="#" data-page="support" class="nav-link text-gray-600 hover:text-primary transition">Support Us</a>
+                    <a href="#" data-page="admin" class="nav-link text-gray-600 hover:text-primary transition hidden" id="admin-nav-link">Admin</a>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="hidden md:hidden py-4 border-t">
+                <div class="flex flex-col space-y-4">
+                    <a href="#" data-page="home" class="nav-link text-primary font-semibold">Home</a>
+                    <a href="#" data-page="news" class="nav-link text-gray-600 hover:text-primary transition">News</a>
+                    <a href="#" data-page="events" class="nav-link text-gray-600 hover:text-primary transition">Events</a>
+                    <a href="#" data-page="resources" class="nav-link text-gray-600 hover:text-primary transition">Resources</a>
+                    <a href="#" data-page="forum" class="nav-link text-gray-600 hover:text-primary transition">Forum</a>
+                    <a href="#" data-page="gallery" class="nav-link text-gray-600 hover:text-primary transition">Gallery</a>
+                    <a href="#" data-page="community" class="nav-link text-gray-600 hover:text-primary transition">Community</a>
+                    <a href="#" data-page="support" class="nav-link text-gray-600 hover:text-primary transition">Support Us</a>
+                    <a href="#" data-page="admin" class="nav-link text-gray-600 hover:text-primary transition hidden" id="admin-nav-link-mobile">Admin</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="page-content">
+        <!-- Home Page Content (default) -->
+        <div id="home-page" class="page-section">
+            <!-- Hero Section -->
+            <section class="hero-bg py-20 md:py-32 text-white">
+                <div class="container mx-auto px-4 text-center">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-6">Welcome to SSSU-JU Connect</h1>
+                    <p class="text-xl md:text-2xl mb-10 max-w-2xl mx-auto">The central hub for South Sudan students at Jimma University to connect, engage, and share resources.</p>
+                    <div class="flex flex-col md:flex-row justify-center gap-4">
+                        <button id="join-forum-btn" class="bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300">Join the Forum</button>
+                        <a href="#" data-page="events" class="bg-white hover:bg-gray-100 text-primary font-semibold py-3 px-8 rounded-lg transition duration-300">View Events</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Latest News Section -->
+            <section class="py-16 bg-white">
+                <div class="container mx-auto px-4">
+                    <h2 class="text-3xl font-bold text-center mb-12 text-gray-800">Latest News</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="news-container">
+                        <div class="text-center py-8">
+                            <div class="spinner mx-auto mb-4"></div>
+                            <p class="text-gray-600">Loading news...</p>
+                        </div>
+                    </div>
+                    <div class="text-center mt-10">
+                        <a href="#" data-page="news" class="bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300">View All News</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Upcoming Events Section -->
+            <section class="py-16 bg-gray-100">
+                <div class="container mx-auto px-4">
+                    <h2 class="text-3xl font-bold text-center mb-12 text-gray-800">Upcoming Events</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="events-container">
+                        <div class="text-center py-8">
+                            <div class="spinner mx-auto mb-4"></div>
+                            <p class="text-gray-600">Loading events...</p>
+                        </div>
+                    </div>
+                    <div class="text-center mt-10">
+                        <a href="#" data-page="events" class="bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300">View All Events</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI-Mediated Forum Feature Section -->
+            <section class="py-16 bg-white">
+                <div class="container mx-auto px-4">
+                    <h2 class="text-3xl font-bold text-center mb-12 text-gray-800">AI-Mediated Forum</h2>
+                    <div class="ai-feature-card rounded-2xl p-8 md:p-12 max-w-4xl mx-auto">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-2/3 mb-8 md:mb-0 md:pr-8">
+                                <h3 class="text-2xl md:text-3xl font-bold mb-4">Enhance Your Communication</h3>
+                                <p class="text-lg mb-6">Our forum uses AI technology to help you write better posts by providing real-time suggestions for improved readability, accessibility, and positivity.</p>
+                                <ul class="space-y-3 mb-6">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle mr-3 mt-1 text-green-300"></i>
+                                        <span>Get suggestions to make your posts more inclusive</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle mr-3 mt-1 text-green-300"></i>
+                                        <span>Improve clarity and structure of your messages</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle mr-3 mt-1 text-green-300"></i>
+                                        <span>Maintain positive and constructive communication</span>
+                                    </li>
+                                </ul>
+                                <button id="try-forum-btn" class="bg-white text-primary hover:bg-gray-100 font-semibold py-3 px-8 rounded-lg transition duration-300 inline-block">Try the Forum</button>
+                            </div>
+                            <div class="md:w-1/3 flex justify-center">
+                                <div class="bg-white rounded-xl p-6 shadow-lg max-w-xs">
+                                    <div class="text-center mb-4">
+                                        <i class="fas fa-robot text-4xl text-primary mb-3"></i>
+                                        <h4 class="font-bold text-gray-800">AI Assistant</h4>
+                                    </div>
+                                    <p class="text-gray-600 text-sm">"Consider rephrasing this sentence to be more inclusive of all community members."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- News Page Content -->
+        <div id="news-page" class="page-section hidden">
+            <section class="py-16 bg-white">
+                <div class="container mx-auto px-4">
+                    <div class="flex justify-between items-center mb-12">
+                        <h1 class="text-4xl font-bold text-gray-800">All News</h1>
+                        <button id="add-news-btn" class="bg-primary hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 hidden">
+                            <i class="fas fa-plus mr-2"></i>Add News
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="all-news-container">
+                        <div class="text-center py-8 col-span-3">
+                            <div class="spinner mx-auto mb-4"></div>
+                            <p class="text-gray-600">Loading news...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Events Page Content -->
+        <div id="events-page" class="page-section hidden">
+            <section class="py-16 bg-gray-100">
+                <div class="container mx-auto px-4">
+                    <div class="flex justify-between items-center mb-12">
+                        <h1 class="text-4xl font-bold text-gray-800">All Events</h1>
+                        <button id="add-event-btn" class="bg-primary hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 hidden">
+                            <i class="fas fa-plus mr-2"></i>Add Event
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="all-events-container">
+                        <div class="text-center py-8 col-span-3">
+                            <div class="spinner mx-auto mb-4"></div>
+                            <p class="text-gray-600">Loading events...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Resources Page Content -->
+        <div id="resources-page" class="page-section hidden">
+            <section class="py-16 bg-white">
+                <div class="container mx-auto px-4">
+                    <div class="flex justify-between items-center mb-12">
+                        <h1 class="text-4xl font-bold text-gray-800">Resources</h1>
+                        <button id="upload-resource-btn" class="bg-primary hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 hidden">
+                            <i class="fas fa-upload mr-2"></i>Upload Resource
+                        </button>
+                    </div>
+                    <div class="max-w-4xl mx-auto">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                            <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+                                <h3 class="text-xl font-bold mb-4 text-primary">Academic Resources</h3>
+                                <ul class="space-y-3">
+                                    <li class="flex items-center">
+                                        <i class="fas fa-book text-primary mr-3"></i>
+                                        <span>Study Materials</span>
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-file-pdf text-primary mr-3"></i>
+                                        <span>Past Papers</span>
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-graduation-cap text-primary mr-3"></i>
+                                        <span>Scholarship Information</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="bg-gray-50 p-6 rounded-lg shadow-md">
+                                <h3 class="text-xl font-bold mb-4 text-primary">Student Support</h3>
+                                <ul class="space-y-3">
+                                    <li class="flex items-center">
+                                        <i class="fas fa-home text-primary mr-3"></i>
+                                        <span>Accommodation Assistance</span>
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-heart text-primary mr-3"></i>
+                                        <span>Health & Wellness</span>
+                                    </li>
+                                    <li class="flex items-center">
+                                        <i class="fas fa-hand-holding-usd text-primary mr-3"></i>
+                                        <span>Financial Aid</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div id="resources-list" class="bg-white rounded-lg shadow-md p-6">
+                            <h3 class="text-xl font-bold mb-6 text-primary">Available Resources</h3>
+                            <div class="text-center py-8">
+                                <div class="spinner mx-auto mb-4"></div>
+                                <p class="text-gray-600">Loading resources...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Forum Page Content -->
+        <div id="forum-page" class="page-section hidden">
+            <section class="py-16 bg-gray-100">
+                <div class="container mx-auto px-4">
+                    <h1 class="text-4xl font-bold text-center mb-12 text-gray-800">Community Forum</h1>
+                    <div class="max-w-4xl mx-auto">
+                        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+                            <h3 class="text-xl font-bold mb-4 text-primary">AI-Mediated Discussion</h3>
+                            <p class="mb-6">Our forum uses AI technology to help improve communication between community members by providing real-time suggestions for more inclusive and effective messaging.</p>
+                            <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                                <h4 class="font-bold mb-2">Forum Guidelines:</h4>
+                                <ul class="list-disc pl-5 space-y-1">
+                                    <li>Be respectful and inclusive of all members</li>
+                                    <li>Use clear and constructive language</li>
+                                    <li>Focus on solutions rather than problems</li>
+                                    <li>Utilize the AI assistant for communication suggestions</li>
+                                </ul>
+                            </div>
+                            <div class="text-center">
+                                <button id="start-discussion-btn" class="bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300">
+                                    <i class="fas fa-plus mr-2"></i>Start New Discussion
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Gallery Page Content -->
+        <div id="gallery-page" class="page-section hidden">
+            <section class="py-16 bg-white">
+                <div class="container mx-auto px-4">
+                    <h1 class="text-4xl font-bold text-center mb-12 text-gray-800">Gallery</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
+                            <span class="text-gray-500">Event Photo 1</span>
+                        </div>
+                        <div class="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
+                            <span class="text-gray-500">Event Photo 2</span>
+                        </div>
+                        <div class="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
+                            <span class="text-gray-500">Event Photo 3</span>
+                        </div>
+                        <div class="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
+                            <span class="text-gray-500">Event Photo 4</span>
+                        </div>
+                        <div class="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
+                            <span class="text-gray-500">Event Photo 5</span>
+                        </div>
+                        <div class="bg-gray-200 h-64 rounded-lg flex items-center justify-center">
+                            <span class="text-gray-500">Event Photo 6</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Community Page Content -->
+        <div id="community-page" class="page-section hidden">
+            <section class="py-16 bg-gray-100">
+                <div class="container mx-auto px-4">
+                    <div class="flex justify-between items-center mb-12">
+                        <h1 class="text-4xl font-bold text-gray-800">Community Members</h1>
+                        <button id="manage-users-btn" class="bg-primary hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 hidden">
+                            <i class="fas fa-users-cog mr-2"></i>Manage Users
+                        </button>
+                    </div>
+                    <div class="max-w-4xl mx-auto">
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h3 class="text-xl font-bold mb-4 text-primary">Student Leadership</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                <div class="flex items-center p-4 border rounded-lg">
+                                    <div class="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white font-bold mr-4">P</div>
+                                    <div>
+                                        <h4 class="font-bold">John Deng</h4>
+                                        <p class="text-gray-600">Student President</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center p-4 border rounded-lg">
+                                    <div class="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white font-bold mr-4">S</div>
+                                    <div>
+                                        <h4 class="font-bold">Mary Akech</h4>
+                                        <p class="text-gray-600">Secretary</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <h3 class="text-xl font-bold mb-4 text-primary">Connect with Members</h3>
+                            <p class="mb-6">Find and connect with fellow South Sudanese students at Jimma University. Share experiences, collaborate on projects, and build lasting relationships.</p>
+                            <div class="text-center">
+                                <button class="bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300">
+                                    <i class="fas fa-users mr-2"></i>Browse Members Directory
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Support Us Page Content -->
+        <div id="support-page" class="page-section hidden">
+            <section class="py-16 bg-white">
+                <div class="container mx-auto px-4">
+                    <h1 class="text-4xl font-bold text-center mb-12 text-gray-800">Support SSSU-JU</h1>
+                    <div class="max-w-4xl mx-auto">
+                        <div class="bg-gray-50 rounded-lg shadow-md p-8">
+                            <h3 class="text-2xl font-bold mb-6 text-primary">How You Can Help</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                                <div class="bg-white p-6 rounded-lg shadow-sm">
+                                    <i class="fas fa-hand-holding-heart text-3xl text-primary mb-4"></i>
+                                    <h4 class="text-xl font-bold mb-3">Volunteer</h4>
+                                    <p class="text-gray-600">Contribute your time and skills to help organize events, manage resources, or support fellow students.</p>
+                                </div>
+                                <div class="bg-white p-6 rounded-lg shadow-sm">
+                                    <i class="fas fa-donate text-3xl text-primary mb-4"></i>
+                                    <h4 class="text-xl font-bold mb-3">Donate</h4>
+                                    <p class="text-gray-600">Financial contributions help us organize more events, provide resources, and support students in need.</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Bank Details Section -->
+                            <div class="bg-white p-6 rounded-lg shadow-sm mb-8">
+                                <h4 class="text-xl font-bold mb-4 text-primary">Bank Account Details</h4>
+                                <div id="bank-details" class="space-y-3">
+                                    <div class="flex justify-between items-center py-2 border-b">
+                                        <span class="font-semibold">Bank Name:</span>
+                                        <span id="bank-name" class="text-gray-700">Loading...</span>
+                                    </div>
+                                    <div class="flex justify-between items-center py-2 border-b">
+                                        <span class="font-semibold">Account Number:</span>
+                                        <span id="account-number" class="text-gray-700">Loading...</span>
+                                    </div>
+                                    <div class="flex justify-between items-center py-2 border-b">
+                                        <span class="font-semibold">Account Name:</span>
+                                        <span id="account-name" class="text-gray-700">Loading...</span>
+                                    </div>
+                                    <div class="flex justify-between items-center py-2 border-b">
+                                        <span class="font-semibold">Branch:</span>
+                                        <span id="bank-branch" class="text-gray-700">Loading...</span>
+                                    </div>
+                                </div>
+                                <button id="edit-bank-details-btn" class="bg-primary hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-300 mt-4 hidden">
+                                    <i class="fas fa-edit mr-2"></i>Edit Bank Details
+                                </button>
+                            </div>
+                            
+                            <div class="text-center">
+                                <button class="bg-primary hover:bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300 mr-4">
+                                    <i class="fas fa-hands-helping mr-2"></i>Volunteer Now
+                                </button>
+                                <button class="bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-8 rounded-lg transition duration-300">
+                                    <i class="fas fa-donate mr-2"></i>Make a Donation
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Admin Panel Page Content -->
+        <div id="admin-page" class="page-section hidden">
+            <section class="py-16 bg-white">
+                <div class="container mx-auto px-4">
+                    <h1 class="text-4xl font-bold text-center mb-12 text-gray-800">Admin Panel</h1>
+                    
+                    <!-- Admin Tabs -->
+                    <div class="max-w-6xl mx-auto">
+                        <div class="border-b border-gray-200 mb-8">
+                            <nav class="-mb-px flex space-x-8">
+                                <button id="users-tab" class="admin-tab py-4 px-1 border-b-2 border-primary font-medium text-sm text-primary">Users Management</button>
+                                <button id="news-tab" class="admin-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700">News Management</button>
+                                <button id="events-tab" class="admin-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700">Events Management</button>
+                                <button id="resources-tab" class="admin-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700">Resources Management</button>
+                            </nav>
+                        </div>
+
+                        <!-- Users Management -->
+                        <div id="users-management" class="admin-panel-content">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-2xl font-bold text-gray-800">Users Management</h2>
+                                <button class="bg-primary hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition duration-300">
+                                    <i class="fas fa-user-plus mr-2"></i>Add User
+                                </button>
+                            </div>
+                            <div class="bg-white rounded-lg shadow-md p-6">
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student ID</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="users-table-body" class="bg-white divide-y divide-gray-200">
+                                            <tr>
+                                                <td colspan="5" class="px-6 py-4 text-center text-gray-500">
+                                                    <div class="spinner mx-auto mb-2"></div>
+                                                    Loading users...
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- News Management -->
+                        <div id="news-management" class="admin-panel-content hidden">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-6">News Management</h2>
+                            <div class="text-center py-8">
+                                <p class="text-gray-600">News management content will be loaded here</p>
+                            </div>
+                        </div>
+
+                        <!-- Events Management -->
+                        <div id="events-management" class="admin-panel-content hidden">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-6">Events Management</h2>
+                            <div class="text-center py-8">
+                                <p class="text-gray-600">Events management content will be loaded here</p>
+                            </div>
+                        </div>
+
+                        <!-- Resources Management -->
+                        <div id="resources-management" class="admin-panel-content hidden">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-6">Resources Management</h2>
+                            <div class="text-center py-8">
+                                <p class="text-gray-600">Resources management content will be loaded here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white pt-12 pb-6">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">SSSU-JU Connect</h3>
+                    <p class="text-gray-400">The central hub for South Sudan students at Jimma University to connect, engage, and share resources.</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" data-page="home" class="text-gray-400 hover:text-white transition">Home</a></li>
+                        <li><a href="#" data-page="news" class="text-gray-400 hover:text-white transition">News</a></li>
+                        <li><a href="#" data-page="events" class="text-gray-400 hover:text-white transition">Events</a></li>
+                        <li><a href="#" data-page="resources" class="text-gray-400 hover:text-white transition">Resources</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Community</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" data-page="forum" class="text-gray-400 hover:text-white transition">Forum</a></li>
+                        <li><a href="#" data-page="gallery" class="text-gray-400 hover:text-white transition">Gallery</a></li>
+                        <li><a href="#" data-page="community" class="text-gray-400 hover:text-white transition">Members</a></li>
+                        <li><a href="#" data-page="support" class="text-gray-400 hover:text-white transition">Support Us</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contact Us</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt mr-3 mt-1 text-primary"></i>
+                            <span>Jimma University, Jimma, Ethiopia</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-envelope mr-3 mt-1 text-primary"></i>
+                            <span>contact@sssu-ju.org</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-phone mr-3 mt-1 text-primary"></i>
+                            <span>+251 123 456 789</span>
+                        </li>
+                    </ul>
+                    
+                    <div class="mt-6 flex space-x-4">
+                        <a href="#" class="social-icon text-gray-400 hover:text-white">
+                            <i class="fab fa-facebook-f text-xl"></i>
+                        </a>
+                        <a href="#" class="social-icon text-gray-400 hover:text-white">
+                            <i class="fab fa-whatsapp text-xl"></i>
+                        </a>
+                        <a href="#" class="social-icon text-gray-400 hover:text-white">
+                            <i class="fab fa-telegram text-xl"></i>
+                        </a>
+                        <a href="#" class="social-icon text-gray-400 hover:text-white">
+                            <i class="fab fa-linkedin-in text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 pt-6 text-center text-gray-400">
+                <p>&copy; 2023 SSSU-JU Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Login</h3>
+                <button id="close-login-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Student ID</label>
+                    <input type="text" name="studentId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Enter your student ID" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Password</label>
+                    <input type="password" name="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Enter your password" required>
+                </div>
+
+                <div class="flex space-x-4 pt-4">
+                    <button type="button" id="cancel-login" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-400 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 bg-primary text-white py-2 rounded-lg font-semibold hover:bg-blue-600 transition">
+                        Login
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="register-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Register</h3>
+                <button id="close-register-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="register-form" class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">First Name</label>
+                        <input type="text" name="firstName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Last Name</label>
+                        <input type="text" name="lastName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Student ID</label>
+                    <input type="text" name="studentId" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Email</label>
+                    <input type="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Phone Number</label>
+                    <input type="tel" name="phoneNumber" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Graduation Year</label>
+                        <input type="number" name="graduationYear" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Current Year</label>
+                        <select name="currentYear" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                            <option value="1">Year 1</option>
+                            <option value="2">Year 2</option>
+                            <option value="3">Year 3</option>
+                            <option value="4">Year 4</option>
+                            <option value="5">Year 5</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Password</label>
+                    <input type="password" name="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" required>
+                </div>
+
+                <div class="flex space-x-4 pt-4">
+                    <button type="button" id="cancel-register" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-400 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 bg-primary text-white py-2 rounded-lg font-semibold hover:bg-blue-600 transition">
+                        Register
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:5000/api';
+
+        // API Service Functions
+        class APIService {
+            static async request(endpoint, options = {}) {
+                const url = `${API_BASE_URL}${endpoint}`;
+                const token = localStorage.getItem('token');
+                
+                const config = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                };
+
+                if (token) {
+                    config.headers.Authorization = `Bearer ${token}`;
+                }
+
+                try {
+                    const response = await fetch(url, config);
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.message || 'Request failed');
+                    }
+
+                    return data;
+                } catch (error) {
+                    console.error('API Request failed:', error);
+                    throw error;
+                }
+            }
+
+            // Auth endpoints
+            static async register(userData) {
+                return this.request('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify(userData)
+                });
+            }
+
+            static async login(credentials) {
+                return this.request('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify(credentials)
+                });
+            }
+
+            static async getProfile() {
+                return this.request('/auth/profile');
+            }
+
+            // News endpoints
+            static async getNews() {
+                return this.request('/news');
+            }
+
+            static async createNews(newsData) {
+                return this.request('/news', {
+                    method: 'POST',
+                    body: JSON.stringify(newsData)
+                });
+            }
+
+            static async updateNews(id, newsData) {
+                return this.request(`/news/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(newsData)
+                });
+            }
+
+            static async deleteNews(id) {
+                return this.request(`/news/${id}`, {
+                    method: 'DELETE'
+                });
+            }
+
+            // Events endpoints
+            static async getEvents() {
+                return this.request('/events');
+            }
+
+            static async createEvent(eventData) {
+                return this.request('/events', {
+                    method: 'POST',
+                    body: JSON.stringify(eventData)
+                });
+            }
+
+            static async updateEvent(id, eventData) {
+                return this.request(`/events/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(eventData)
+                });
+            }
+
+            static async deleteEvent(id) {
+                return this.request(`/events/${id}`, {
+                    method: 'DELETE'
+                });
+            }
+
+            static async registerForEvent(id) {
+                return this.request(`/events/${id}/register`, {
+                    method: 'POST'
+                });
+            }
+
+            // Resources endpoints
+            static async getResources() {
+                return this.request('/resources');
+            }
+
+            static async uploadResource(formData) {
+                return this.request('/resources', {
+                    method: 'POST',
+                    headers: {
+                        // Let the browser set the content-type for form data
+                    },
+                    body: formData
+                });
+            }
+
+            static async deleteResource(id) {
+                return this.request(`/resources/${id}`, {
+                    method: 'DELETE'
+                });
+            }
+
+            // Users endpoints
+            static async getUsers() {
+                return this.request('/users');
+            }
+
+            static async updateUser(id, userData) {
+                return this.request(`/users/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(userData)
+                });
+            }
+
+            static async deleteUser(id) {
+                return this.request(`/users/${id}`, {
+                    method: 'DELETE'
+                });
+            }
+
+            // Support endpoints
+            static async getBankDetails() {
+                return this.request('/support/bank-details');
+            }
+
+            static async updateBankDetails(bankData) {
+                return this.request('/support/bank-details', {
+                    method: 'PUT',
+                    body: JSON.stringify(bankData)
+                });
+            }
+        }
+
+        // Auth Service
+        class AuthService {
+            static isAuthenticated() {
+                return !!localStorage.getItem('token');
+            }
+
+            static isAdmin() {
+                const user = this.getCurrentUser();
+                return user && user.role === 'admin';
+            }
+
+            static getCurrentUser() {
+                const userStr = localStorage.getItem('user');
+                return userStr ? JSON.parse(userStr) : null;
+            }
+
+            static setAuth(token, user) {
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(user));
+            }
+
+            static clearAuth() {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+            }
+
+            static async checkAuth() {
+                if (!this.isAuthenticated()) return false;
+
+                try {
+                    const user = await APIService.getProfile();
+                    this.setAuth(localStorage.getItem('token'), user);
+                    return true;
+                } catch (error) {
+                    this.clearAuth();
+                    return false;
+                }
+            }
+        }
+
+        // Notification System
+        class NotificationSystem {
+            static show(message, type = 'info', duration = 5000) {
+                const notification = document.createElement('div');
+                notification.className = `p-4 rounded-lg shadow-lg text-white transform transition-all duration-300 ${
+                    type === 'success' ? 'bg-green-500' :
+                    type === 'error' ? 'bg-red-500' :
+                    type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+                }`;
+
+                notification.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <i class="fas fa-${this.getIcon(type)} mr-3"></i>
+                            <span>${message}</span>
+                        </div>
+                        <button class="ml-4 text-white hover:text-gray-200">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+
+                const container = document.getElementById('notification-container');
+                container.appendChild(notification);
+
+                // Auto remove after duration
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.style.opacity = '0';
+                        notification.style.transform = 'translateX(100%)';
+                        setTimeout(() => {
+                            if (notification.parentNode) {
+                                notification.parentNode.removeChild(notification);
+                            }
+                        }, 300);
+                    }
+                }, duration);
+
+                // Manual close
+                notification.querySelector('button').addEventListener('click', () => {
+                    notification.style.opacity = '0';
+                    notification.style.transform = 'translateX(100%)';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                });
+
+                // Animate in
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(0)';
+                }, 10);
+            }
+
+            static getIcon(type) {
+                switch (type) {
+                    case 'success': return 'check-circle';
+                    case 'error': return 'exclamation-circle';
+                    case 'warning': return 'exclamation-triangle';
+                    default: return 'info-circle';
+                }
+            }
+        }
+
+        // Page Navigation System
+        class PageNavigator {
+            constructor() {
+                this.currentPage = 'home';
+                this.init();
+            }
+
+            init() {
+                // Add event listeners to all navigation links
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const page = e.target.getAttribute('data-page');
+                        this.navigateTo(page);
+                        
+                        // Close mobile menu after navigation
+                        const mobileMenu = document.getElementById('mobile-menu');
+                        const hamburgerIcon = document.getElementById('hamburger-icon');
+                        const closeIcon = document.getElementById('close-icon');
+                        
+                        mobileMenu.classList.add('hidden');
+                        hamburgerIcon.classList.remove('hidden');
+                        closeIcon.classList.add('hidden');
+                    });
+                });
+
+                // Set initial page
+                this.navigateTo('home');
+            }
+
+            navigateTo(page) {
+                // Hide all page sections
+                document.querySelectorAll('.page-section').forEach(section => {
+                    section.classList.add('hidden');
+                });
+
+                // Show the selected page
+                document.getElementById(`${page}-page`).classList.remove('hidden');
+
+                // Update active navigation link
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('text-primary', 'font-semibold', 'border-b-2', 'border-primary');
+                    if (link.getAttribute('data-page') === page) {
+                        link.classList.add('text-primary', 'font-semibold', 'border-b-2', 'border-primary');
+                    }
+                });
+
+                // Update current page
+                this.currentPage = page;
+
+                // Update page title
+                document.title = `SSSU-JU Connect - ${this.capitalizeFirstLetter(page)}`;
+
+                // Load page-specific content
+                this.loadPageContent(page);
+            }
+
+            capitalizeFirstLetter(string) {
+                return string.charAt(0).toUpperCase() + string.slice(1);
+            }
+
+            loadPageContent(page) {
+                switch(page) {
+                    case 'home':
+                        this.loadHomePage();
+                        break;
+                    case 'news':
+                        this.loadNewsPage();
+                        break;
+                    case 'events':
+                        this.loadEventsPage();
+                        break;
+                    case 'resources':
+                        this.loadResourcesPage();
+                        break;
+                    case 'support':
+                        this.loadSupportPage();
+                        break;
+                    case 'admin':
+                        this.loadAdminPage();
+                        break;
+                }
+            }
+
+            async loadHomePage() {
+                await this.loadLatestNews();
+                await this.loadUpcomingEvents();
+            }
+
+            async loadNewsPage() {
+                await this.loadAllNews();
+            }
+
+            async loadEventsPage() {
+                await this.loadAllEvents();
+            }
+
+            async loadResourcesPage() {
+                await this.loadResources();
+            }
+
+            async loadSupportPage() {
+                await this.loadBankDetails();
+            }
+
+            async loadAdminPage() {
+                if (!AuthService.isAdmin()) {
+                    this.navigateTo('home');
+                    NotificationSystem.show('Access denied. Admin privileges required.', 'error');
+                    return;
+                }
+                await this.loadUsersManagement();
+            }
+
+            async loadLatestNews() {
+                try {
+                    const data = await APIService.getNews();
+                    const latestNews = data.news.slice(0, 2);
+                    this.displayNews(latestNews, 'news-container');
+                } catch (error) {
+                    console.error('Error loading news:', error);
+                    document.getElementById('news-container').innerHTML = `
+                        <div class="col-span-2 text-center py-8">
+                            <p class="text-red-500">Failed to load news. Please try again later.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            async loadAllNews() {
+                try {
+                    const data = await APIService.getNews();
+                    this.displayNews(data.news, 'all-news-container');
+                } catch (error) {
+                    console.error('Error loading news:', error);
+                    document.getElementById('all-news-container').innerHTML = `
+                        <div class="col-span-3 text-center py-8">
+                            <p class="text-red-500">Failed to load news. Please try again later.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            async loadUpcomingEvents() {
+                try {
+                    const data = await APIService.getEvents();
+                    const upcomingEvents = data.events
+                        .filter(event => new Date(event.date) >= new Date())
+                        .slice(0, 2);
+                    this.displayEvents(upcomingEvents, 'events-container');
+                } catch (error) {
+                    console.error('Error loading events:', error);
+                    document.getElementById('events-container').innerHTML = `
+                        <div class="col-span-2 text-center py-8">
+                            <p class="text-red-500">Failed to load events. Please try again later.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            async loadAllEvents() {
+                try {
+                    const data = await APIService.getEvents();
+                    this.displayEvents(data.events, 'all-events-container');
+                } catch (error) {
+                    console.error('Error loading events:', error);
+                    document.getElementById('all-events-container').innerHTML = `
+                        <div class="col-span-3 text-center py-8">
+                            <p class="text-red-500">Failed to load events. Please try again later.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            async loadResources() {
+                try {
+                    const data = await APIService.getResources();
+                    this.displayResources(data.resources);
+                } catch (error) {
+                    console.error('Error loading resources:', error);
+                    document.getElementById('resources-list').innerHTML = `
+                        <div class="text-center py-8">
+                            <p class="text-red-500">Failed to load resources. Please try again later.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            async loadBankDetails() {
+                try {
+                    const data = await APIService.getBankDetails();
+                    this.displayBankDetails(data);
+                } catch (error) {
+                    console.error('Error loading bank details:', error);
+                    document.getElementById('bank-details').innerHTML = `
+                        <div class="text-center py-4">
+                            <p class="text-red-500">Failed to load bank details.</p>
+                        </div>
+                    `;
+                }
+            }
+
+            async loadUsersManagement() {
+                try {
+                    const data = await APIService.getUsers();
+                    this.displayUsers(data.users);
+                } catch (error) {
+                    console.error('Error loading users:', error);
+                    document.getElementById('users-table-body').innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-6 py-4 text-center text-red-500">
+                                Failed to load users.
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+
+            displayNews(newsItems, containerId) {
+                const container = document.getElementById(containerId);
+                
+                if (!newsItems || newsItems.length === 0) {
+                    container.innerHTML = `
+                        <div class="${containerId === 'news-container' ? 'col-span-2' : 'col-span-3'} text-center py-8">
+                            <p class="text-gray-500">No news available.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = newsItems.map(news => `
+                    <div class="news-card bg-white rounded-lg shadow-md overflow-hidden">
+                        <div class="h-48 bg-primary flex items-center justify-center text-white">
+                            ${news.image ? 
+                                `<img src="${API_BASE_URL}${news.image}" alt="${news.title}" class="w-full h-full object-cover">` :
+                                `<span class="text-lg font-semibold">News Image</span>`
+                            }
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm text-primary font-semibold capitalize">${news.category}</span>
+                                <span class="text-sm text-gray-500">${this.formatDate(news.publishDate)}</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">${news.title}</h3>
+                            <p class="text-gray-600 mb-4">${news.content}</p>
+                            ${containerId === 'news-container' ? 
+                                `<a href="#" data-page="news" class="text-primary font-semibold hover:underline">Read More</a>` :
+                                ''
+                            }
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            displayEvents(events, containerId) {
+                const container = document.getElementById(containerId);
+                
+                if (!events || events.length === 0) {
+                    container.innerHTML = `
+                        <div class="${containerId === 'events-container' ? 'col-span-2' : 'col-span-3'} text-center py-8">
+                            <p class="text-gray-500">No events available.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = events.map(event => `
+                    <div class="event-card bg-white rounded-lg shadow-md overflow-hidden">
+                        <div class="h-48 bg-green-500 flex items-center justify-center text-white">
+                            ${event.image ? 
+                                `<img src="${API_BASE_URL}${event.image}" alt="${event.title}" class="w-full h-full object-cover">` :
+                                `<span class="text-lg font-semibold">Event Image</span>`
+                            }
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm text-primary font-semibold capitalize">${event.category}</span>
+                                <span class="text-sm text-gray-500">${this.formatDate(event.date)}</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">${event.title}</h3>
+                            <p class="text-gray-600 mb-4">${event.description}</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-700"><i class="fas fa-map-marker-alt mr-2 text-primary"></i>${event.location}</span>
+                                ${containerId === 'events-container' ? 
+                                    `<a href="#" data-page="events" class="text-primary font-semibold hover:underline">View Details</a>` :
+                                    ''
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            displayResources(resources) {
+                const container = document.getElementById('resources-list');
+                
+                if (!resources || resources.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-8">
+                            <p class="text-gray-500">No resources available.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <h3 class="text-xl font-bold mb-6 text-primary">Available Resources</h3>
+                    <div class="space-y-4">
+                        ${resources.map(resource => `
+                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                                <div class="flex items-center">
+                                    <i class="fas fa-file-${this.getFileIcon(resource.fileType)} text-primary text-xl mr-4"></i>
+                                    <div>
+                                        <h4 class="font-semibold">${resource.title}</h4>
+                                        <p class="text-sm text-gray-600">${resource.description}</p>
+                                        <p class="text-xs text-gray-500">${this.formatFileSize(resource.fileSize)} • ${resource.downloadCount} downloads</p>
+                                    </div>
+                                </div>
+                                <button class="download-resource bg-primary hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-300" data-id="${resource._id}">
+                                    <i class="fas fa-download mr-2"></i>Download
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                // Add download event listeners
+                container.querySelectorAll('.download-resource').forEach(button => {
+                    button.addEventListener('click', async (e) => {
+                        const resourceId = e.target.closest('button').dataset.id;
+                        await this.downloadResource(resourceId);
+                    });
+                });
+            }
+
+            displayBankDetails(bankDetails) {
+                document.getElementById('bank-name').textContent = bankDetails.bankName;
+                document.getElementById('account-number').textContent = bankDetails.accountNumber;
+                document.getElementById('account-name').textContent = bankDetails.accountName;
+                document.getElementById('bank-branch').textContent = bankDetails.branch;
+            }
+
+            displayUsers(users) {
+                const container = document.getElementById('users-table-body');
+                
+                if (!users || users.length === 0) {
+                    container.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-6 py-4 text-center text-gray-500">
+                                No users found.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = users.map(user => `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${user.studentId}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${user.firstName} ${user.lastName}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">${user.category.replace('_', ' ')}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                user.role === 'admin' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'
+                            }">
+                                ${user.role}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                            <button class="text-primary hover:text-blue-600 edit-user" data-id="${user._id}">Edit</button>
+                            <button class="text-red-500 hover:text-red-700 delete-user" data-id="${user._id}">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            async downloadResource(resourceId) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/resources/${resourceId}/download`, {
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('token')}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Download failed');
+                    }
+
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `resource-${resourceId}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+
+                    NotificationSystem.show('Resource downloaded successfully!', 'success');
+                } catch (error) {
+                    console.error('Download error:', error);
+                    NotificationSystem.show('Failed to download resource', 'error');
+                }
+            }
+
+            formatDate(dateString) {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString(undefined, options);
+            }
+
+            getFileIcon(fileType) {
+                if (fileType.includes('pdf')) return 'pdf';
+                if (fileType.includes('word')) return 'word';
+                if (fileType.includes('excel') || fileType.includes('spreadsheet')) return 'excel';
+                if (fileType.includes('image')) return 'image';
+                if (fileType.includes('video')) return 'video';
+                return 'alt';
+            }
+
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+        }
+
+        // UI Manager
+        class UIManager {
+            static updateAuthUI() {
+                const isAuthenticated = AuthService.isAuthenticated();
+                const isAdmin = AuthService.isAdmin();
+                const user = AuthService.getCurrentUser();
+
+                // Update navigation buttons
+                document.getElementById('login-btn').classList.toggle('hidden', isAuthenticated);
+                document.getElementById('register-btn').classList.toggle('hidden', isAuthenticated);
+                document.getElementById('logout-btn').classList.toggle('hidden', !isAuthenticated);
+
+                // Update user status
+                document.getElementById('user-status').classList.toggle('hidden', !isAuthenticated);
+                if (isAuthenticated && user) {
+                    document.getElementById('user-name').textContent = `${user.firstName} ${user.lastName}`;
+                    document.getElementById('user-badge').classList.toggle('hidden', isAdmin);
+                    document.getElementById('admin-badge').classList.toggle('hidden', !isAdmin);
+                }
+
+                // Update admin navigation
+                document.getElementById('admin-nav-link').classList.toggle('hidden', !isAdmin);
+                document.getElementById('admin-nav-link-mobile').classList.toggle('hidden', !isAdmin);
+
+                // Update admin buttons
+                document.getElementById('add-news-btn').classList.toggle('hidden', !isAdmin);
+                document.getElementById('add-event-btn').classList.toggle('hidden', !isAdmin);
+                document.getElementById('upload-resource-btn').classList.toggle('hidden', !isAdmin);
+                document.getElementById('manage-users-btn').classList.toggle('hidden', !isAdmin);
+                document.getElementById('edit-bank-details-btn').classList.toggle('hidden', !isAdmin);
+            }
+
+            static setupEventListeners() {
+                // Auth buttons
+                document.getElementById('login-btn').addEventListener('click', () => {
+                    document.getElementById('login-modal').classList.remove('hidden');
+                });
+
+                document.getElementById('register-btn').addEventListener('click', () => {
+                    document.getElementById('register-modal').classList.remove('hidden');
+                });
+
+                document.getElementById('logout-btn').addEventListener('click', () => {
+                    AuthService.clearAuth();
+                    this.updateAuthUI();
+                    NotificationSystem.show('Logged out successfully', 'success');
+                    pageNavigator.navigateTo('home');
+                });
+
+                // Modal close buttons
+                document.getElementById('close-login-modal').addEventListener('click', () => {
+                    document.getElementById('login-modal').classList.add('hidden');
+                });
+
+                document.getElementById('close-register-modal').addEventListener('click', () => {
+                    document.getElementById('register-modal').classList.add('hidden');
+                });
+
+                document.getElementById('cancel-login').addEventListener('click', () => {
+                    document.getElementById('login-modal').classList.add('hidden');
+                });
+
+                document.getElementById('cancel-register').addEventListener('click', () => {
+                    document.getElementById('register-modal').classList.add('hidden');
+                });
+
+                // Auth forms
+                document.getElementById('login-form').addEventListener('submit', this.handleLogin.bind(this));
+                document.getElementById('register-form').addEventListener('submit', this.handleRegister.bind(this));
+
+                // Protected action buttons
+                document.getElementById('join-forum-btn').addEventListener('click', this.handleProtectedAction.bind(this, 'forum'));
+                document.getElementById('try-forum-btn').addEventListener('click', this.handleProtectedAction.bind(this, 'forum'));
+                document.getElementById('start-discussion-btn').addEventListener('click', this.handleProtectedAction.bind(this, 'forum'));
+
+                // Mobile menu
+                document.getElementById('mobile-menu-button').addEventListener('click', () => {
+                    const menu = document.getElementById('mobile-menu');
+                    const hamburgerIcon = document.getElementById('hamburger-icon');
+                    const closeIcon = document.getElementById('close-icon');
+                    
+                    menu.classList.toggle('hidden');
+                    
+                    if (menu.classList.contains('hidden')) {
+                        hamburgerIcon.classList.remove('hidden');
+                        closeIcon.classList.add('hidden');
+                    } else {
+                        hamburgerIcon.classList.add('hidden');
+                        closeIcon.classList.remove('hidden');
+                    }
+                });
+
+                // Admin tabs
+                document.querySelectorAll('.admin-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        // Update active tab
+                        document.querySelectorAll('.admin-tab').forEach(t => {
+                            t.classList.remove('border-primary', 'text-primary');
+                            t.classList.add('border-transparent', 'text-gray-500');
+                        });
+                        e.target.classList.add('border-primary', 'text-primary');
+                        e.target.classList.remove('border-transparent', 'text-gray-500');
+
+                        // Show corresponding content
+                        const tabId = e.target.id.replace('-tab', '-management');
+                        document.querySelectorAll('.admin-panel-content').forEach(content => {
+                            content.classList.add('hidden');
+                        });
+                        document.getElementById(tabId).classList.remove('hidden');
+                    });
+                });
+            }
+
+            static async handleLogin(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const credentials = {
+                    studentId: formData.get('studentId'),
+                    password: formData.get('password')
+                };
+
+                try {
+                    const response = await APIService.login(credentials);
+                    AuthService.setAuth(response.token, response.user);
+                    this.updateAuthUI();
+                    document.getElementById('login-modal').classList.add('hidden');
+                    NotificationSystem.show('Login successful!', 'success');
+                    e.target.reset();
+                } catch (error) {
+                    NotificationSystem.show(error.message || 'Login failed', 'error');
+                }
+            }
+
+            static async handleRegister(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const userData = {
+                    studentId: formData.get('studentId'),
+                    firstName: formData.get('firstName'),
+                    lastName: formData.get('lastName'),
+                    email: formData.get('email'),
+                    phoneNumber: formData.get('phoneNumber'),
+                    password: formData.get('password'),
+                    graduationYear: parseInt(formData.get('graduationYear')),
+                    currentYear: parseInt(formData.get('currentYear'))
+                };
+
+                try {
+                    const response = await APIService.register(userData);
+                    AuthService.setAuth(response.token, response.user);
+                    this.updateAuthUI();
+                    document.getElementById('register-modal').classList.add('hidden');
+                    NotificationSystem.show('Registration successful!', 'success');
+                    e.target.reset();
+                } catch (error) {
+                    NotificationSystem.show(error.message || 'Registration failed', 'error');
+                }
+            }
+
+            static handleProtectedAction(action) {
+                if (!AuthService.isAuthenticated()) {
+                    NotificationSystem.show('Please login to access this feature', 'warning');
+                    document.getElementById('login-modal').classList.remove('hidden');
+                    return;
+                }
+
+                switch (action) {
+                    case 'forum':
+                        pageNavigator.navigateTo('forum');
+                        break;
+                }
+            }
+        }
+
+        // Initialize the application
+        let pageNavigator;
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check if user is already authenticated
+            await AuthService.checkAuth();
+            
+            // Initialize UI
+            UIManager.updateAuthUI();
+            UIManager.setupEventListeners();
+            
+            // Initialize page navigation
+            pageNavigator = new PageNavigator();
+        });
+
+        // Export for debugging
+        window.APIService = APIService;
+        window.AuthService = AuthService;
+        window.pageNavigator = pageNavigator;
+    </script>
+</body>
+</html>
